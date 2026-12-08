@@ -1,5 +1,4 @@
 
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -76,6 +75,7 @@
     <p id="result">Your results will appear here.</p>
 
     <script>
+
         function checkLink() {
 
             let link = document.getElementById("linkInput").value.trim();
@@ -109,12 +109,32 @@
 
             const hostname = parsedURL.hostname.toLowerCase();
 
-            if (link.includes("@")) {
+            // Trusted domain list
+            const trustedDomains = [
+                "konami.net"
+            ];
+
+            const isTrusted = trustedDomains.some(domain =>
+                hostname === domain ||
+                hostname.endsWith("." + domain)
+            );
+
+            // Recognised domain check
+            if (isTrusted) {
                 result.innerText =
-                    "HIGH RISK: Unusual @ symbol detected.";
+                    "RECOGNISED DOMAIN: This domain belongs to our trusted-domain list. Still check the page carefully.";
                 return;
             }
 
+            // Suspicious @ symbol
+            if (parsedURL.username || parsedURL.password ||
+                link.includes("@")) {
+                result.innerText =
+                    "HIGH RISK: Unusual @ symbol or embedded credentials detected.";
+                return;
+            }
+
+            // Shortened link detection
             const shortenerDomains = [
                 "bit.ly",
                 "tinyurl.com",
@@ -129,12 +149,14 @@
                 return;
             }
 
+            // IP address detection
             if (/^\d{1,3}(\.\d{1,3}){3}$/.test(hostname)) {
                 result.innerText =
                     "CAUTION: This link uses an IP address.";
                 return;
             }
 
+            // Lookalike domain patterns
             const suspiciousPatterns = [
                 "g00gle",
                 "faceb00k",
@@ -149,6 +171,7 @@
                 return;
             }
 
+            // Suspicious keywords
             const suspiciousWords = [
                 "login",
                 "verify",
@@ -166,11 +189,13 @@
                 "NO OBVIOUS WARNING SIGNS FOUND. Stay careful!";
         }
 
+        // Clear button
         function clearLink() {
             document.getElementById("linkInput").value = "";
             document.getElementById("result").innerText =
                 "Your results will appear here.";
         }
+
     </script>
 
 </body>
